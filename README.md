@@ -19,7 +19,7 @@ Uses:
 * Intermec 9440, Telexon 710, and various other similar hand-held teriminals
 * Allen-Bradly PLCs
 * RB5X robot (24-pin!)
-* [Clarion Beuty Computer](https://bexilsley.com/Clarion-Calling)
+* [Clarion Beauty Computer](https://bexilsley.com/Clarion-Calling)
 
 
 http://tandy.wiki/Molex78802_Module  
