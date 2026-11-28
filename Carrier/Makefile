@@ -9,8 +9,8 @@ pins = 28
 
 #openscad = openscad-nightly
 #freecadcmd = freecadcmd-daily
-openscad = openscad
-freecadcmd = freecadcmd
+openscad := openscad
+freecadcmd := freecadcmd
 
 .PHONY: all
 all: $(variants)

@@ -9,7 +9,7 @@
 
    Uses:
    28-pin "DIP" version takes a DIP-28 chip, and replaces an original Molex78802
-   28-pin "PCB" version takes PCB like REX#, REXCPM, REX_Classic_BKW, Teeprom, Meeprom
+   28-pin "PCB" version takes a PCB like REX#, REXCPM, REX_Classic_BKW, Teeprom, Meeprom
 
    Brian K. White - b.kenyon.w@gmail.com
    http://tandy.wiki/Molex78802_Module
@@ -22,8 +22,8 @@
 // "DIP" - fits a standard DIP chip, not a PCB
 // "PCB" - 28-pin version of this fits REX#, REXCPM, REX_Classic_BKW, Teeprom, Meeprom, 4ROM_TANDY, 4ROM_27256 - *default*
 // "maxpcb" - maximum possible usable pcb real-estate, difficult to use
-// Type: "DIP", "PCB", "maxpcb"
-variant = "PCB";
+
+variant = "PCB"; // [DIP,PCB,maxpcb]
 
 // Easier Printing Option - remove the little finger posts
 //
@@ -34,14 +34,14 @@ variant = "PCB";
 // but the entire pcb is short enough that it should be ok.
 // Including the posts is the safest for the user, as it garantees the that pcb
 // can not be depressed too far into the socket no matter how hard one presses.
+
 PCB_fingers = true;
 
 // Molex 78802 datasheet shows 24, 28, and 32-pin versions
-// Number of pins: 24, 28, 32
-pins = 28;
+// The catalog page for the crimper also mentions a 40-pin version
+// Number of pins
+pins = 28; // [24,28,32,40]
 
-// Temporarily comment out $fn $fs $fa and save for importing into freecad.
-// Otherwise freecad only imports the mesh facets, not the source geometry.
 // arc smoothness
 $fn = 18;
 
@@ -65,28 +65,30 @@ $fn = 18;
 _fc = 0.05;
 
 // min allowed wall thickness
-min_wall = 0.7;
+min_wall = 0.8;
 
 // minimum allowed unsupported wires thickness
 min_unsupported_wires = 1.1;
 
-// pin pitch (2.54 is the only valid value)
-pitch = 2.54;
+/* [Hidden] */
+pitch = 2.54; // 2.54 is the only valid value
+
+/* [Global] */
 
 // main box-shaped cavity inside socket
 // not counting polarity features or contacts
 //main_x = 39.6;    // 050395288_sd.pdf 50-39-5288 DIM. F: 39.8 / 015299282_sd.pdf: 40.01
 // derived from pins and pitch
-main_x = ((pins/2)*pitch)+4.04; // 4.04 is back-derived from the 39.6 value for 28-pin version
+
+main_x_extra = 4.04; // 0.01
+main_x = ((pins/2)*pitch)+main_x_extra; // 4.04 is back-derived from the 39.6 value for 28-pin version
 main_y = 16.6;    // 050395288_sd.pdf: 16.64 / 015299282_sd.pdf: 16.89
 main_z = 7.6;    // Overall height of carrier. Neither datasheet shows, so this is from measuring.
 
-// for the DIP version, the "PCB" dims are actually a ceramic dip body
 cerdip_body_y = 14.8;
 cerdip_body_x_extra = 2;  // pins/2 * pitch + _extra = body length
 cerdip_body_z = 4.5;
 
-// pcb thickness
 pcb_thickness = (variant=="DIP") ? cerdip_body_z : 1.7;
 
 // pcb cavity (pcb will be smaller to fit inside this space)
@@ -114,28 +116,33 @@ pocket_z = pcb_elev - pocket_floor;
 pocket_fillet_radius = 1.1;
 
 // wedge-shaped corner posts at pin1 & pin28
+
 cpwedge_xwide = 1.6;    // thick end of wedge
 cpwedge_xnarrow = 1;    // thin end of wedge
 cpwedge_y = 21;         // total Y outside end to end both posts
 
 // box-shaped corner posts at pin14 & pin15
+
 cpbox_x = 2;    // X len of 1 post
 cpbox_y = 1.75;    // Y width of 1 post
 cpbox_xe = 0.3;   // X extends past main_x
 cpbox_yo = 19.6;  // total Y outside end to end both posts
 
 // socket polarity blades
+
 blade_z = 5.0;            // height from top of main_z to bottom of blade
 blade_xwide = 2.5;        // wide part extend past main_x
 blade_xnarrow = 1.3;      // narrow part extend past main_x
 blade_thickness = 1.3;
 
 // finger pull wings
+
 wing_y = 8.95;
 wing_x = 3.5;             // extend past main_x
 wing_thickness = blade_thickness;
 
 // pcb retainer wedges
+
 ret_x = 1;        // overhang
 ret_y = 10;       // length
 ret_z = 2;        // height
@@ -145,8 +152,9 @@ ret_z = 2;        // height
 // PCB/000_LOCAL.pretty/Molex78802_PCB_28.kicad_mod
 // drill size and position for castellated edge contacts
 c_width = pitch-min_unsupported_wires; // width of space to cut away from the carrier body around each contact
-//c_y = 14.1; // shortest distance between opposing contacts in empty socket (uncompressed contacts)
-c_y = 13.5; // shortest distance between opposing contacts in empty socket (uncompressed contacts)
+
+contacts_Y_seperation = 13.5; // shortest distance between opposing contacts in empty socket (uncompressed contacts)
+c_y = contacts_Y_seperation;
 c_positions = pins/2;
 c_x_full = c_positions * pitch;
 c_diff = pitch - c_width;
@@ -175,10 +183,8 @@ prong_cyl = (main_x-pcb_x)/2;  // aka _pbh - _fc/2
 _pbw = prong_w * 2;     // one prong double width for polarity
 _pbh = (variant=="maxpcb") ? main_x/2-pcb_x/2+cpbox_xe+_fc/2 : 0;  // bump height = end wall thickness
 
-// overlap/overextend - extend cut shapes this far beyond the outside surfaces they cut from,
-// and embed union shapes this far beyond the surfaces into the shapes they join to
-// to prevent zero-thickness planes and other noise in renders and mesh exports.
-o = 0.2;  // enough to see clearly in preview
+// cuts/joins overlap
+o = 0.2;
 
 legacy_side_wall_chamfer = 0.5; // size of chamfers on inside side walls for the legacy variant - acommodate mill radius in pcb edge cuts
 
